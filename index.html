@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MISSION GATE-2027 // ECE Control Deck</title>
+<meta name="description" content="Mission control for GATE 2027 Electronics & Communication preparation.">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;600;700;800;900&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ===================== BOOT OVERLAY ===================== -->
+<div id="boot-overlay">
+  <div class="boot-line">INITIALIZING MISSION GATE-2027<span class="cursor">_</span></div>
+</div>
+
+<!-- ===================== STARFIELD BG ===================== -->
+<canvas id="starfield"></canvas>
+
+<div class="app-shell">
+
+  <!-- ===================== SIDEBAR ===================== -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-top">
+      <div class="callsign">
+        <span class="callsign-dot"></span>
+        <div>
+          <div class="callsign-label">CALLSIGN</div>
+          <div class="callsign-name" id="callsign-display">CANDIDATE-01</div>
+        </div>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <button class="nav-item active" data-view="deck">
+        <span class="nav-icon">◈</span><span>Control Deck</span>
+      </button>
+      <button class="nav-item" data-view="subjects">
+        <span class="nav-icon">▣</span><span>Subjects</span>
+      </button>
+      <button class="nav-item" data-view="strategy">
+        <span class="nav-icon">▲</span><span>Flight Plan</span>
+      </button>
+      <button class="nav-item" data-view="log">
+        <span class="nav-icon">◷</span><span>Daily Log</span>
+      </button>
+      <button class="nav-item" data-view="badges">
+        <span class="nav-icon">★</span><span>Commendations</span>
+      </button>
+      <button class="nav-item" data-view="tools">
+        <span class="nav-icon">⚙</span><span>Instruments</span>
+      </button>
+      <button class="nav-item" data-view="formulas">
+        <span class="nav-icon">∑</span><span>Quick Reference</span>
+      </button>
+      <button class="nav-item" data-view="notes">
+        <span class="nav-icon">✎</span><span>Anomaly Log</span>
+      </button>
+    </nav>
+
+    <div class="sidebar-bottom">
+      <div class="t-minus-box">
+        <div class="t-minus-label">T-MINUS</div>
+        <div class="t-minus-value" id="t-minus-days">—</div>
+        <div class="t-minus-sub">days to launch window</div>
+      </div>
+      <div class="sidebar-actions">
+        <button class="ghost-btn" id="theme-toggle" title="Toggle light/dark">☾</button>
+        <button class="ghost-btn" id="sound-toggle" title="Toggle sound effects">♪</button>
+        <button class="ghost-btn" id="export-btn" title="Export mission data">⇩</button>
+      </div>
+    </div>
+  </aside>
+
+  <button class="mobile-nav-toggle" id="mobile-nav-toggle">☰</button>
+
+  <!-- ===================== MAIN ===================== -->
+  <main class="main-content">
+
+    <!-- ============ VIEW: CONTROL DECK (Hero) ============ -->
+    <section class="view active" id="view-deck">
+
+      <header class="deck-header">
+        <div class="deck-header-text">
+          <div class="eyebrow">MISSION GATE-2027 · ELECTRONICS &amp; COMMUNICATION</div>
+          <h1 class="mission-title">CONTROL DECK</h1>
+          <p class="mission-sub" id="mission-quote">Every solved question is a meter gained. Hold the trajectory.</p>
+        </div>
+        <div class="deck-header-stat">
+          <div class="streak-display">
+            <span class="streak-flame">🔥</span>
+            <span class="streak-num" id="streak-count">0</span>
+          </div>
+          <div class="streak-label">day streak</div>
+        </div>
+      </header>
+
+      <div class="hero-grid">
+        <!-- Mission Progress Gauge -->
+        <div class="gauge-panel panel">
+          <div class="panel-label">MISSION PROGRESS GAUGE</div>
+          <div class="gauge-wrap">
+            <svg viewBox="0 0 240 240" class="gauge-svg">
+              <circle cx="120" cy="120" r="100" class="gauge-track"/>
+              <circle cx="120" cy="120" r="100" class="gauge-fill" id="gauge-fill"
+                      stroke-dasharray="628" stroke-dashoffset="628"/>
+              <circle cx="120" cy="120" r="80" class="gauge-inner-ring"/>
+            </svg>
+            <div class="gauge-center">
+              <div class="gauge-pct" id="gauge-pct">0%</div>
+              <div class="gauge-caption">SYLLABUS<br>COVERAGE</div>
+            </div>
+          </div>
+          <div class="gauge-footer">
+            <div class="gauge-stat">
+              <span class="gauge-stat-val" id="total-questions">0</span>
+              <span class="gauge-stat-label">questions solved</span>
+            </div>
+            <div class="gauge-stat">
+              <span class="gauge-stat-val" id="total-hours">0</span>
+              <span class="gauge-stat-label">hours logged</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Today's targets -->
+        <div class="today-panel panel">
+          <div class="panel-label">TODAY'S TARGET · PHASE <span id="current-phase-num">1</span></div>
+          <div class="today-grid">
+            <div class="today-target-box">
+              <div class="today-target-num" id="today-target-questions">30</div>
+              <div class="today-target-label">questions to clear</div>
+            </div>
+            <div class="today-target-box">
+              <div class="today-target-num" id="today-target-hours">3</div>
+              <div class="today-target-label">study hours</div>
+            </div>
+          </div>
+
+          <form id="log-form" class="log-form">
+            <div class="log-form-row">
+              <label for="input-questions">Questions solved today</label>
+              <input type="number" id="input-questions" min="0" max="500" value="0" inputmode="numeric">
+            </div>
+            <div class="log-form-row">
+              <label for="input-hours">Hours studied today</label>
+              <input type="number" id="input-hours" min="0" max="18" step="0.5" value="0" inputmode="decimal">
+            </div>
+            <div class="log-form-row">
+              <label for="input-subject">Primary subject</label>
+              <select id="input-subject"></select>
+            </div>
+            <button type="submit" class="primary-btn" id="log-submit-btn">LOG TODAY'S RUN</button>
+          </form>
+          <div class="today-status" id="today-status"></div>
+        </div>
+
+        <!-- Phase tracker -->
+        <div class="phase-panel panel">
+          <div class="panel-label">FLIGHT PHASE</div>
+          <div class="phase-rail" id="phase-rail"></div>
+        </div>
+
+        <!-- Weekly chart -->
+        <div class="week-panel panel">
+          <div class="panel-label">7-DAY TELEMETRY</div>
+          <div class="week-chart" id="week-chart"></div>
+        </div>
+
+        <!-- AI tip -->
+        <div class="tip-panel panel">
+          <div class="panel-label">MISSION CONTROL ADVISORY</div>
+          <p class="tip-text" id="ai-tip">Loading advisory…</p>
+          <button class="ghost-btn-text" id="tip-refresh">↻ new advisory</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ VIEW: SUBJECTS ============ -->
+    <section class="view" id="view-subjects">
+      <header class="view-header">
+        <div class="eyebrow">SYSTEM STATUS</div>
+        <h1 class="view-title">SUBJECT SYSTEMS</h1>
+        <p class="view-sub">Ten subsystems, one launch. Click a card to log progress.</p>
+      </header>
+      <div class="subjects-grid" id="subjects-grid"></div>
+    </section>
+
+    <!-- ============ VIEW: STRATEGY ============ -->
+    <section class="view" id="view-strategy">
+      <header class="view-header">
+        <div class="eyebrow">TRAJECTORY PLANNING</div>
+        <h1 class="view-title">FLIGHT PLAN</h1>
+        <p class="view-sub">Four phases from launch pad to exam day. Daily targets scale as you climb.</p>
+      </header>
+      <div class="strategy-content" id="strategy-content"></div>
+    </section>
+
+    <!-- ============ VIEW: DAILY LOG ============ -->
+    <section class="view" id="view-log">
+      <header class="view-header">
+        <div class="eyebrow">FLIGHT RECORDER</div>
+        <h1 class="view-title">DAILY LOG</h1>
+        <p class="view-sub">Every entry, timestamped.</p>
+      </header>
+      <div class="log-list" id="log-list"></div>
+    </section>
+
+    <!-- ============ VIEW: BADGES ============ -->
+    <section class="view" id="view-badges">
+      <header class="view-header">
+        <div class="eyebrow">DECORATIONS &amp; HONORS</div>
+        <h1 class="view-title">COMMENDATIONS</h1>
+        <p class="view-sub"><span id="badges-earned-count">0</span> of 15 unlocked</p>
+      </header>
+      <div class="badges-grid" id="badges-grid"></div>
+    </section>
+
+    <!-- ============ VIEW: TOOLS ============ -->
+    <section class="view" id="view-tools">
+      <header class="view-header">
+        <div class="eyebrow">ONBOARD SYSTEMS</div>
+        <h1 class="view-title">INSTRUMENTS</h1>
+        <p class="view-sub">Focus timer and goal setter.</p>
+      </header>
+
+      <div class="tools-grid">
+        <div class="panel pomodoro-panel">
+          <div class="panel-label">FOCUS TIMER</div>
+          <div class="pomodoro-display" id="pomodoro-display">25:00</div>
+          <div class="pomodoro-mode" id="pomodoro-mode">FOCUS SESSION</div>
+          <div class="pomodoro-controls">
+            <button class="primary-btn" id="pomodoro-start">START</button>
+            <button class="ghost-btn-text" id="pomodoro-reset">reset</button>
+          </div>
+          <div class="pomodoro-presets">
+            <button data-mins="25" class="preset-btn active">25 min</button>
+            <button data-mins="50" class="preset-btn">50 min</button>
+            <button data-mins="15" class="preset-btn">15 min</button>
+          </div>
+          <div class="pomodoro-sessions">Sessions completed today: <span id="pomodoro-count">0</span></div>
+        </div>
+
+        <div class="panel goal-panel">
+          <div class="panel-label">STUDY GOAL SETTER</div>
+          <p class="goal-desc">Set a target exam date and a weekly question goal. Mission Control recalculates your daily pace.</p>
+          <div class="log-form-row">
+            <label for="goal-exam-date">GATE exam date</label>
+            <input type="date" id="goal-exam-date">
+          </div>
+          <div class="log-form-row">
+            <label for="goal-weekly-questions">Weekly question goal</label>
+            <input type="number" id="goal-weekly-questions" min="0" max="1000" placeholder="e.g. 350">
+          </div>
+          <button class="primary-btn" id="goal-save-btn">SAVE GOAL</button>
+          <div class="goal-result" id="goal-result"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ VIEW: FORMULAS ============ -->
+    <section class="view" id="view-formulas">
+      <header class="view-header">
+        <div class="eyebrow">ONBOARD DATABASE</div>
+        <h1 class="view-title">QUICK REFERENCE</h1>
+        <p class="view-sub">Formula sheet by subject. Search to filter.</p>
+      </header>
+      <input type="text" id="formula-search" class="formula-search" placeholder="Search formulas, e.g. 'Laplace', 'Norton', 'BJT'…">
+      <div class="formulas-content" id="formulas-content"></div>
+    </section>
+
+    <!-- ============ VIEW: NOTES ============ -->
+    <section class="view" id="view-notes">
+      <header class="view-header">
+        <div class="eyebrow">FIELD NOTES</div>
+        <h1 class="view-title">ANOMALY LOG</h1>
+        <p class="view-sub">Doubts, mistakes, things to revisit. Mark resolved when fixed.</p>
+      </header>
+      <form id="note-form" class="note-form">
+        <select id="note-subject"></select>
+        <input type="text" id="note-text" placeholder="What's the doubt or mistake?" maxlength="200">
+        <button type="submit" class="primary-btn">ADD</button>
+      </form>
+      <div class="note-filters">
+        <button class="filter-chip active" data-filter="all">All</button>
+        <button class="filter-chip" data-filter="open">Open</button>
+        <button class="filter-chip" data-filter="resolved">Resolved</button>
+      </div>
+      <div class="notes-list" id="notes-list"></div>
+    </section>
+
+  </main>
+</div>
+
+<!-- ===================== TOAST ===================== -->
+<div class="toast-container" id="toast-container"></div>
+
+<!-- ===================== BADGE UNLOCK MODAL ===================== -->
+<div class="badge-modal-overlay" id="badge-modal-overlay">
+  <div class="badge-modal">
+    <div class="badge-modal-burst" id="badge-modal-burst"></div>
+    <div class="badge-modal-icon" id="badge-modal-icon">★</div>
+    <div class="badge-modal-eyebrow">COMMENDATION EARNED</div>
+    <div class="badge-modal-title" id="badge-modal-title">Badge Name</div>
+    <div class="badge-modal-desc" id="badge-modal-desc">Description</div>
+    <button class="primary-btn" id="badge-modal-close">ACKNOWLEDGE</button>
+  </div>
+</div>
+
+<audio id="sfx-click" preload="auto"></audio>
+<audio id="sfx-success" preload="auto"></audio>
+<audio id="sfx-unlock" preload="auto"></audio>
+
+<script src="app.js"></script>
+</body>
+</html>
