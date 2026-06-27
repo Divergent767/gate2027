@@ -535,7 +535,10 @@ function renderSubjects() {
         <span class="subject-questions">${done} / ${target} Qs</span>
         <span>${pct}%</span>
       </div>
-      <div class="subject-tap-hint">+ click to log 10 questions</div>
+      <div class="subject-card-footer">
+        <div class="subject-tap-hint">+ click to log 10 questions</div>
+        <button class="subject-reset-btn" data-subject-reset="${s.id}" title="Reset this subject's progress" aria-label="Reset ${s.name} progress">↺</button>
+      </div>
     </div>`;
   }).join("");
 
@@ -550,7 +553,42 @@ function renderSubjects() {
       showToast(`+10 questions logged for ${SUBJECTS.find(s => s.id === id).name}.`);
     });
   });
+
+  grid.querySelectorAll("[data-subject-reset]").forEach(btn => {
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation(); // don't also trigger the card's +10 click
+      const id = btn.dataset.subjectReset;
+      const subjectName = SUBJECTS.find(s => s.id === id).name;
+      const current = state.subjectProgress[id] || 0;
+      if (current === 0) {
+        showToast(`${subjectName} is already at 0.`);
+        return;
+      }
+      const confirmed = window.confirm(`Reset ${subjectName} progress back to 0 questions?\n\nThis only affects the Subject Systems tracker and gauge — your daily log history and streak are untouched.`);
+      if (!confirmed) return;
+      state.subjectProgress[id] = 0;
+      saveState();
+      renderSubjects();
+      renderDeck(); // gauge and total-questions stat depend on subject progress
+      showToast(`${subjectName} progress reset to 0.`);
+    });
+  });
 }
+
+document.getElementById("reset-all-subjects-btn").addEventListener("click", () => {
+  const anyProgress = SUBJECTS.some(s => (state.subjectProgress[s.id] || 0) > 0);
+  if (!anyProgress) {
+    showToast("All subjects are already at 0.");
+    return;
+  }
+  const confirmed = window.confirm("Reset ALL subjects back to 0 questions?\n\nThis only affects the Subject Systems tracker and gauge — your daily log history and streak are untouched.");
+  if (!confirmed) return;
+  SUBJECTS.forEach(s => { state.subjectProgress[s.id] = 0; });
+  saveState();
+  renderSubjects();
+  renderDeck();
+  showToast("All subject progress reset to 0.");
+});
 
 /* ============================================================
    RENDER: STRATEGY
