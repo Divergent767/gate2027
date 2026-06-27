@@ -854,6 +854,45 @@ document.getElementById("export-btn").addEventListener("click", () => {
   showToast("Mission data exported.");
 });
 
+document.getElementById("full-reset-btn").addEventListener("click", () => {
+  const phrase = window.prompt(
+    "This permanently deletes ALL mission data — every log, badge, subject, note, and setting.\n\n" +
+    "Export a backup first if you might want this data later.\n\n" +
+    "Type RESET (in capitals) to confirm:"
+  );
+  if (phrase === null) return; // user cancelled
+  if (phrase.trim() !== "RESET") {
+    showToast("Full reset cancelled — confirmation text didn't match.");
+    return;
+  }
+
+  localStorage.removeItem(STORAGE_KEY);
+  state = defaultState();
+  saveState();
+
+  // Reset in-page controls that hold their own local UI state, not just `state`
+  clearInterval(pomodoroState.intervalId);
+  pomodoroState = { totalSeconds: 25 * 60, remaining: 25 * 60, running: false, intervalId: null };
+  document.querySelectorAll(".preset-btn").forEach(b => b.classList.toggle("active", b.dataset.mins === "25"));
+  document.getElementById("pomodoro-start").textContent = "START";
+  document.getElementById("pomodoro-mode").textContent = "FOCUS SESSION";
+  updatePomodoroDisplay();
+  document.getElementById("goal-exam-date").value = state.examDate;
+  document.getElementById("goal-weekly-questions").value = "";
+  noteFilter = "all";
+  document.querySelectorAll(".filter-chip").forEach(c => c.classList.toggle("active", c.dataset.filter === "all"));
+
+  applyTheme();
+  applySoundIcon();
+  renderDeck();
+  rotateQuote();
+  rotateAdvisory();
+  renderGoalResult();
+
+  switchView("deck");
+  showToast("Full mission reset complete. Starting fresh.");
+});
+
 document.getElementById("tip-refresh").addEventListener("click", () => {
   rotateAdvisory();
   playSound("click");

@@ -573,6 +573,7 @@ input:focus, select:focus, button:focus-visible {
    TOOLS VIEW
    ============================================================ */
 .tools-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.danger-panel { grid-column: 1 / -1; }
 .pomodoro-panel { text-align: center; }
 .pomodoro-display {
   font-family: var(--font-mono); font-size: 56px; font-weight: 600;
@@ -599,6 +600,23 @@ input:focus, select:focus, button:focus-visible {
   border-radius: var(--radius-sm); padding: 12px; min-height: 20px;
 }
 .goal-result b { color: var(--signal); font-family: var(--font-mono); }
+
+.danger-panel {
+  border-color: var(--danger);
+  background: linear-gradient(180deg, rgba(255,93,93,0.04), transparent 60%);
+}
+.danger-label { color: var(--danger); }
+.danger-label::after { background: var(--border); }
+.danger-btn {
+  background: transparent;
+  border: 1.5px solid var(--danger);
+  color: var(--danger);
+  font-family: var(--font-display); font-weight: 700; font-size: 12.5px;
+  letter-spacing: 0.05em; border-radius: var(--radius-sm);
+  padding: 11px 18px;
+  transition: background 0.15s, color 0.15s;
+}
+.danger-btn:hover { background: var(--danger); color: #1a0606; }
 
 /* ============================================================
    FORMULAS VIEW

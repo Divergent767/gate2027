@@ -23,6 +23,12 @@ Everything is saved to **your browser's `localStorage`** — nothing is sent to 
 - Clearing browser data/cache for this site will erase your progress.
 - Use the **export button** (⇩ icon, bottom-left) regularly to download a JSON backup — especially before clearing browser data or switching devices.
 
+### Resetting data
+
+- **One subject** — on the Subjects view, click the small ↺ icon on that subject's card.
+- **All subjects** — click "↺ reset all subjects" at the top of the Subjects view. Your daily log history and streak are untouched by either of these.
+- **Everything** — go to Instruments → Danger Zone → **Full Mission Reset**. This wipes logs, badges, subjects, notes, and settings entirely and can't be undone. It asks you to type `RESET` to confirm, so it's not a one-click accident. Export a backup first if you might want the data later.
+
 ## The strategy baked in
 
 The Flight Plan assumes roughly a 40-week runway:
